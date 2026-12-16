@@ -1,0 +1,217 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --clinical-white: #ffffff;
+  --clinical-surface: #fafafa;
+  --clinical-tint: #fef2f2;
+  --blood-deep: #991b1b;
+  --blood-glow: #dc2626;
+}
+
+body {
+  background-color: var(--clinical-surface);
+  color: #0f172a;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  overflow-x: hidden;
+}
+
+/* Vascular Pulse & ECG Animations */
+@keyframes vascularPulseFlow {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.1;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.05;
+  }
+}
+
+@keyframes ecgTrace {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cellTumble {
+  0%,
+  100% {
+    transform: rotate(-10deg) scale(0.98);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.03);
+  }
+}
+
+.animate-vascular-pulse {
+  stroke-dasharray: 90 230;
+  animation: vascularPulseFlow 1.666s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-ecg-trace {
+  stroke-dasharray: 180;
+  animation: ecgTrace 1.666s linear infinite;
+}
+
+.animate-cell-tumble {
+  animation: cellTumble 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* GPU-accelerated Directional Blood Cell Flow Keyframes */
+@keyframes cellFlowLeft {
+  0% {
+    transform: translate3d(115vw, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-25vw, 18px, 0) rotate(240deg);
+  }
+}
+
+@keyframes cellFlowRight {
+  0% {
+    transform: translate3d(-25vw, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(115vw, -18px, 0) rotate(-240deg);
+  }
+}
+
+@keyframes cellFlowUp {
+  0% {
+    transform: translate3d(0, 115vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(20px, -25vh, 0) rotate(210deg);
+  }
+}
+
+@keyframes cellFlowDown {
+  0% {
+    transform: translate3d(0, -25vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-20px, 115vh, 0) rotate(-210deg);
+  }
+}
+
+@keyframes cellFlowDiagDownRight {
+  0% {
+    transform: translate3d(-25vw, -20vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(115vw, 115vh, 0) rotate(260deg);
+  }
+}
+
+@keyframes cellFlowDiagUpRight {
+  0% {
+    transform: translate3d(-25vw, 115vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(115vw, -20vh, 0) rotate(-260deg);
+  }
+}
+
+@keyframes cellFlowDiagUpLeft {
+  0% {
+    transform: translate3d(115vw, 115vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-25vw, -20vh, 0) rotate(260deg);
+  }
+}
+
+@keyframes cellFlowSpiral {
+  0% {
+    transform: translate3d(-15vw, 55vh, 0) rotate(0deg) scale(0.92);
+  }
+  25% {
+    transform: translate3d(28vw, 15vh, 0) rotate(90deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(62vw, 75vh, 0) rotate(180deg) scale(0.95);
+  }
+  75% {
+    transform: translate3d(90vw, 22vh, 0) rotate(270deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(115vw, 60vh, 0) rotate(360deg) scale(0.92);
+  }
+}
+
+.blood-cell-dir-left {
+  animation-name: cellFlowLeft;
+}
+.blood-cell-dir-right {
+  animation-name: cellFlowRight;
+}
+.blood-cell-dir-up {
+  animation-name: cellFlowUp;
+}
+.blood-cell-dir-down {
+  animation-name: cellFlowDown;
+}
+.blood-cell-dir-diagonal-down-right {
+  animation-name: cellFlowDiagDownRight;
+}
+.blood-cell-dir-diagonal-up-right {
+  animation-name: cellFlowDiagUpRight;
+}
+.blood-cell-dir-diagonal-up-left {
+  animation-name: cellFlowDiagUpLeft;
+}
+.blood-cell-dir-spiral {
+  animation-name: cellFlowSpiral;
+}
+
+.blood-cell-particle {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes bloodRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4);
+    opacity: 0;
+  }
+}
+
+.blood-button-ripple {
+  animation: bloodRippleExpand 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Accessibility: Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .animate-vascular-pulse,
+  .animate-ecg-trace,
+  .animate-cell-tumble,
+  .blood-cell-particle,
+  .blood-button-ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Leaflet clinical overrides */
+.leaflet-container {
+  font-family: Inter, system-ui, sans-serif;
+  z-index: 1;
+}
