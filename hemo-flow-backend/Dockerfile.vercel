@@ -1,0 +1,16 @@
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
+WORKDIR /app
+
+COPY pom.xml ./
+RUN mvn -B dependency:go-offline
+
+COPY src src
+RUN mvn -B clean package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 80
+
+ENTRYPOINT ["sh", "-c", "PROFILE=${SPRING_PROFILES_ACTIVE:-}; if [ -z \"$PROFILE\" ]; then if [ -n \"$DATABASE_URL\" ] || [ -n \"$SPRING_DATASOURCE_URL\" ]; then PROFILE=prod; else PROFILE=e2e; fi; fi; java -XX:MaxRAMPercentage=75.0 -Dserver.port=${PORT:-80} -Dspring.profiles.active=${PROFILE} -jar /app/app.jar"]

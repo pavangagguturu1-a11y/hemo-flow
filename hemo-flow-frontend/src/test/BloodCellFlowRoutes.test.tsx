@@ -172,7 +172,7 @@ describe('Route-based BloodCellFlow directions', () => {
       )
     );
     if (route === '/') {
-      expect(screen.getByText('Welcome back, Vishal')).toBeInTheDocument();
+      expect(screen.queryByText(/Welcome back, Vishal/i)).not.toBeInTheDocument();
     }
   });
 
@@ -202,9 +202,6 @@ describe('Route-based BloodCellFlow directions', () => {
         'CLINICAL OS READY'
       )
     );
-    if (route === '/') {
-      expect(screen.getByText('Welcome back, Vishal')).toBeInTheDocument();
-    }
   });
 
   it.each([
@@ -234,8 +231,5 @@ describe('Route-based BloodCellFlow directions', () => {
         'CLINICAL OS READY'
       )
     );
-    if (route === '/') {
-      expect(screen.getByText('Welcome back, Vishal')).toBeInTheDocument();
-    }
   });
 });

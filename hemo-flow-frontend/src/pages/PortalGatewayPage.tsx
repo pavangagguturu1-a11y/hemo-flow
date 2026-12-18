@@ -40,10 +40,6 @@ export const PortalGatewayPage: React.FC = () => {
           transition={{ duration: 0.45 }}
           className="mb-10 text-center"
         >
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-red-200 bg-[#FEF2F2] px-4 py-1.5 text-xs font-extrabold tracking-wider text-[#991B1B] shadow-sm">
-            <Droplet className="h-3.5 w-3.5 fill-current text-[#DC2626]" />
-            <span>Welcome back, Vishal</span>
-          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#7F1D1D] sm:text-4xl">
             PLEASE SELECT PORTAL TO ENTER
           </h1>

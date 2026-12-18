@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import rbcImg from '../assets/rbc.png';
-import wbcImg from '../assets/wbc.png';
+import rbcImg from '../assets/rbc.webp';
+import wbcImg from '../assets/wbc.webp';
 import type { BloodCellDirection } from '../types/hemoflow';
 
 export interface BloodCellFlowProps {

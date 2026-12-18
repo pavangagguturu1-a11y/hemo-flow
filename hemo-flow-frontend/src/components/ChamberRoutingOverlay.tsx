@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, ShieldCheck } from 'lucide-react';
-import rbcImg from '../assets/rbc.png';
+import rbcImg from '../assets/rbc.webp';
 
 interface ChamberRoutingOverlayProps {
   target: 'donor' | 'doctor' | null;

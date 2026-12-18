@@ -36,7 +36,7 @@ function resolveApiBaseUrl(): string {
     const host = window.location.hostname === '::1' ? '[::1]' : window.location.hostname;
     return `http://${host}:8080/api/v1`;
   }
-  return 'http://localhost:8080/api/v1';
+  return '/api/v1';
 }
 
 const API_BASE_URL = resolveApiBaseUrl();

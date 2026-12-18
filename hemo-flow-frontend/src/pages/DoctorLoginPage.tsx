@@ -4,7 +4,7 @@ import { Lock, Mail, ShieldCheck, Stethoscope } from 'lucide-react';
 import { BloodCellFlow } from '../components/BloodCellFlow';
 import { TopStatusBar } from '../components/TopStatusBar';
 import { BloodButton } from '../components/BloodButton';
-import rbcImg from '../assets/rbc.png';
+import rbcImg from '../assets/rbc.webp';
 import { useAuth } from '../context/AuthContext';
 import { extractApiError } from '../services/api';
 

@@ -6,7 +6,7 @@ test.describe('HEMO-FLOW End-to-End Clinical Journeys', () => {
   }) => {
     await page.goto('/');
 
-    await expect(page.getByText('Welcome back, Vishal')).toBeVisible();
+    await expect(page.getByText(/Welcome back, Vishal/i)).toHaveCount(0);
     await expect(page.getByText('PLEASE SELECT PORTAL TO ENTER')).toBeVisible();
     await expect(page.getByTestId('status-clinical-os')).toContainText('CLINICAL OS READY');
     await expect(page.getByTestId('blood-cell-flow')).toHaveAttribute('data-direction', 'left');
