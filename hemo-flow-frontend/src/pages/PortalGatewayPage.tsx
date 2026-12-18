@@ -6,6 +6,7 @@ import { BloodCellFlow } from '../components/BloodCellFlow';
 import { TopStatusBar } from '../components/TopStatusBar';
 import { BloodButton } from '../components/BloodButton';
 import { ChamberRoutingOverlay } from '../components/ChamberRoutingOverlay';
+import { warmUpBackend } from '../services/api';
 
 export const PortalGatewayPage: React.FC = () => {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ export const PortalGatewayPage: React.FC = () => {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    warmUpBackend();
     return () => {
       if (timerRef.current) {
         window.clearTimeout(timerRef.current);

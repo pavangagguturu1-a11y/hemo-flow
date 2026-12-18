@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Droplet, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { BloodCellFlow } from '../components/BloodCellFlow';
@@ -7,12 +7,16 @@ import { BloodButton } from '../components/BloodButton';
 import rbcImg from '../assets/rbc.webp';
 import { ALL_BLOOD_GROUPS } from '../data/clinicalLocations';
 import { useAuth } from '../context/AuthContext';
-import { extractApiError } from '../services/api';
+import { extractApiError, warmUpBackend } from '../services/api';
 import type { BloodGroup } from '../types/hemoflow';
 
 export const DonorLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, register } = useAuth();
+
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');

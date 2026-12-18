@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, ShieldCheck, Stethoscope } from 'lucide-react';
 import { BloodCellFlow } from '../components/BloodCellFlow';
@@ -6,11 +6,15 @@ import { TopStatusBar } from '../components/TopStatusBar';
 import { BloodButton } from '../components/BloodButton';
 import rbcImg from '../assets/rbc.webp';
 import { useAuth } from '../context/AuthContext';
-import { extractApiError } from '../services/api';
+import { extractApiError, warmUpBackend } from '../services/api';
 
 export const DoctorLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

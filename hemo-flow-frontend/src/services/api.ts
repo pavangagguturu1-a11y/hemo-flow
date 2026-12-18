@@ -85,6 +85,32 @@ export function setStoredAuthUser(user: AuthUser | null): void {
 
 interface TimedRequestConfig extends InternalAxiosRequestConfig {
   _startedAt?: number;
+  _retryCount?: number;
+  _skipRetry?: boolean;
+}
+
+const TRANSIENT_GATEWAY_STATUSES = new Set([502, 503, 504]);
+const MAX_TRANSIENT_RETRIES = 2;
+let lastWarmupAt = 0;
+
+export function isTransientColdStartError(
+  error: { response?: { status?: number }; code?: string },
+  cfg?: { method?: string; url?: string; _retryCount?: number; _skipRetry?: boolean }
+): boolean {
+  if (!cfg || cfg._skipRetry) return false;
+  if ((cfg._retryCount ?? 0) >= MAX_TRANSIENT_RETRIES) return false;
+
+  const method = (cfg.method || 'GET').toUpperCase();
+  const isSafeRetry =
+    method === 'GET' ||
+    method === 'HEAD' ||
+    method === 'OPTIONS' ||
+    Boolean(cfg.url && cfg.url.includes('/auth/login'));
+
+  if (!isSafeRetry) return false;
+
+  const status = error.response?.status;
+  return !error.response || error.code === 'ECONNABORTED' || (status !== undefined && TRANSIENT_GATEWAY_STATUSES.has(status));
 }
 
 export const apiClient = axios.create({
@@ -118,8 +144,14 @@ apiClient.interceptors.response.use(
     });
     return response;
   },
-  (error: AxiosError<{ message?: string }>) => {
+  async (error: AxiosError<{ message?: string }>) => {
     const cfg = (error.config || {}) as TimedRequestConfig;
+    if (import.meta.env.MODE !== 'test' && isTransientColdStartError(error, cfg)) {
+      cfg._retryCount = (cfg._retryCount ?? 0) + 1;
+      await new Promise((resolve) => window.setTimeout(resolve, 1500 * (cfg._retryCount ?? 1)));
+      return apiClient.request(cfg);
+    }
+
     const elapsed = cfg._startedAt ? Math.round(performance.now() - cfg._startedAt) : 10;
     emitApiLog({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -133,11 +165,36 @@ apiClient.interceptors.response.use(
   }
 );
 
+export function warmUpBackend(force = false): void {
+  if (import.meta.env.MODE === 'test' || typeof window === 'undefined') {
+    return;
+  }
+  const now = Date.now();
+  if (!force && now - lastWarmupAt < 30_000) {
+    return;
+  }
+  lastWarmupAt = now;
+  const config = {
+    _skipRetry: true,
+    timeout: 45000,
+  } as unknown as TimedRequestConfig;
+  void apiClient.get('/health', config).catch(() => {
+    lastWarmupAt = 0;
+  });
+}
+
 export function extractApiError(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { message?: string } | undefined;
     if (data?.message) return data.message;
     if (!error.response) {
+      const isCloudOrigin =
+        typeof window !== 'undefined' &&
+        API_BASE_URL.startsWith('/') &&
+        !['localhost', '127.0.0.1', '::1', '[::1]'].includes(window.location.hostname);
+      if (isCloudOrigin) {
+        return 'Clinical backend container is waking up or unreachable (/api/v1). Please wait a few seconds and retry.';
+      }
       return `Unable to reach clinical backend API (${API_BASE_URL}). Verify the backend server on port 8080 (or VITE_API_BASE_URL for cloud) is running.`;
     }
     if (error.message) return error.message;
